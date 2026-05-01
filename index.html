@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>Health</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Health">
+<meta name="theme-color" content="#0e0e0e">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxODAgMTgwIj48cmVjdCB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgZmlsbD0iIzBlMGUwZSIgcng9IjQwIi8+PHRleHQgeD0iOTAiIHk9IjEwNSIgZm9udC1zaXplPSI3MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmNmIyYiIgZm9udC1mYW1pbHk9Ii1hcHBsZS1zeXN0ZW0sc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCI+SDwvdGV4dD48Y2lyY2xlIGN4PSIxNDAiIGN5PSI1MCIgcj0iMTAiIGZpbGw9IiMxZDllNzUiLz48L3N2Zz4=">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e0e;--card:#181818;--card2:#222;--border:#2a2a2a;--border2:#333;
+  --text:#f5f5f0;--muted:#888;--dim:#444;--dim2:#555;
+  --orange:#ff6b2b;--orange-dim:#2a1208;
+  --teal:#1d9e75;--teal-dim:#04342c;--teal-light:#e1f5ee;
+  --blue:#5b9cf6;--blue-dim:#0a1628;
+  --green:#22c55e;--green-dim:#0a1f10;
+  --purple:#a78bfa;--purple-dim:#1a0828;
+  --red:#f87171;
+}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;font-size:15px}
+.page{display:none;max-width:480px;margin:0 auto;padding:16px 14px 80px}
+.page.active{display:block}
+
+/* NAV BAR */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-top:4px}
+.back-btn{background:var(--card);border:0.5px solid var(--border2);color:var(--muted);padding:7px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+.back-btn:active{opacity:.7}
+.page-title{font-size:17px;font-weight:600;color:var(--text)}
+
+/* CARDS */
+.card{background:var(--card);border:0.5px solid var(--border);border-radius:14px;padding:16px}
+.card+.card{margin-top:10px}
+.card-accent{border-width:1.5px}
+
+/* HUB */
+.hub-header{margin-bottom:18px}
+.hub-label{font-size:10px;color:var(--dim2);letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+.hub-title{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.badge{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:500}
+.badge-red{background:#3a0a0a;color:#f87171}
+.badge-amber{background:#2a1a00;color:#fbbf24}
+.badge-blue{background:#0a1628;color:#93c5fd}
+.badge-green{background:var(--teal-dim);color:#6ee7b7}
+
+.nav-card{background:var(--card);border:1.5px solid var(--border2);border-radius:14px;padding:16px;cursor:pointer;width:100%;text-align:left;transition:border-color .15s,opacity .1s;margin-bottom:10px}
+.nav-card:active{opacity:.8}
+.nav-card-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.nav-card-emoji{font-size:20px}
+.nav-card-title{font-size:16px;font-weight:600;color:var(--text)}
+.nav-card-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.nav-card-desc{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+.nav-card-pills{display:flex;flex-wrap:wrap;gap:5px}
+.pill{font-size:11px;padding:2px 9px;border-radius:12px;border:.5px solid}
+.arrow{font-size:15px;color:var(--dim2);flex-shrink:0}
+
+.nav-card-orange{border-color:var(--orange)}
+.nav-card-orange .nav-card-badge{background:var(--orange-dim);color:var(--orange)}
+.nav-card-orange .pill{color:var(--orange);border-color:#cc4400;background:var(--orange-dim)}
+
+.nav-card-teal{border-color:var(--teal)}
+.nav-card-teal .nav-card-badge{background:var(--teal-dim);color:#6ee7b7}
+.nav-card-teal .pill{color:#6ee7b7;border-color:var(--teal);background:var(--teal-dim)}
+
+.nav-card-blue{border-color:var(--blue)}
+.nav-card-blue .nav-card-badge{background:var(--blue-dim);color:#93c5fd}
+.nav-card-blue .pill{color:#93c5fd;border-color:#3a6fd4;background:var(--blue-dim)}
+
+.nav-card-green{border-color:var(--green)}
+.nav-card-green .nav-card-badge{background:var(--green-dim);color:#86efac}
+.nav-card-green .pill{color:#86efac;border-color:#16a34a;background:var(--green-dim)}
+
+.steps-list{margin-top:14px;border-top:.5px solid var(--border);padding-top:12px}
+.step-row{display:flex;gap:8px;align-items:flex-start;margin-bottom:5px}
+.step-dot{font-size:11px;margin-top:2px;flex-shrink:0}
+.step-text{font-size:12px;color:var(--muted)}
+
+/* FORMS */
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+input[type=number],input[type=date],input[type=text],select,textarea{
+  width:100%;background:var(--bg);border:.5px solid var(--border2);border-radius:8px;
+  padding:10px 12px;color:var(--text);font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+textarea{resize:vertical;height:60px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+.form-group{margin-bottom:10px}
+
+/* BUTTONS */
+.btn{padding:12px 20px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;border:none;width:100%}
+.btn:active{opacity:.8}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-orange{background:var(--orange);color:#000}
+.btn-outline{background:transparent;border:.5px solid var(--border2);color:var(--muted)}
+.btn-sm{padding:6px 14px;font-size:12px;width:auto;border-radius:7px}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+
+/* TABS */
+.tabs{display:flex;border-bottom:.5px solid var(--border);margin-bottom:16px}
+.tab{padding:8px 14px;font-size:13px;cursor:pointer;border:none;background:transparent;
+  color:var(--muted);border-bottom:2px solid transparent;font-weight:400}
+.tab.active{color:var(--text);font-weight:600;border-bottom-color:var(--teal)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-box{background:var(--card2);border-radius:10px;padding:10px 8px;text-align:center}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.stat-value{font-size:18px;font-weight:700;font-family:monospace}
+.stat-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat-box2{background:var(--card2);border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:5px}
+
+/* WEIGHT HERO */
+.weight-hero{text-align:center;padding:16px 0 14px}
+.weight-label{font-size:11px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.weight-value{font-size:56px;font-weight:700;font-family:monospace;letter-spacing:-.03em;line-height:1}
+.weight-unit{font-size:17px;color:var(--muted);margin-top:2px}
+.weight-delta{font-size:14px;font-weight:600;margin-top:8px}
+
+/* GOAL RINGS */
+.goals-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.goal-card{background:var(--card);border:.5px solid var(--border);border-radius:14px;padding:14px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.goal-ring-wrap{position:relative;display:flex;align-items:center;justify-content:center}
+.ring-pct{position:absolute;font-size:14px;font-weight:700;font-family:monospace}
+.goal-kg{font-size:19px;font-weight:700;font-family:monospace}
+.goal-sub{font-size:12px;color:var(--muted)}
+.goal-tag{font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.goal-eta{font-size:11px;color:var(--dim2);text-align:center}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%;margin:8px 0}
+.chart-legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px}
+
+/* HISTORY */
+.history-row{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 0;border-bottom:.5px solid var(--border)}
+.history-main{font-size:13px}
+.history-sub{font-size:11px;margin-top:1px}
+.history-val{font-size:17px;font-weight:700;font-family:monospace}
+.del-btn{font-size:11px;padding:2px 8px;background:none;border:.5px solid var(--border2);
+  border-radius:6px;color:var(--dim2);cursor:pointer}
+
+/* WORKOUT */
+.workout-card{cursor:pointer}
+.workout-head{display:flex;justify-content:space-between;align-items:flex-start}
+.workout-day{font-size:11px;font-weight:700;letter-spacing:.1em}
+.workout-name{font-size:18px;font-weight:700;margin-top:2px}
+.workout-desc{font-size:12px;color:var(--muted);margin-top:3px}
+.workout-sets{font-size:22px;font-weight:700;font-family:monospace}
+.workout-sets-label{font-size:10px;color:var(--muted)}
+.today-badge{font-size:10px;background:var(--orange);color:#000;padding:1px 8px;border-radius:20px;font-weight:700}
+
+.ex-list{margin-top:14px}
+.ex-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:.5px solid var(--border)}
+.ex-name{font-size:13px}
+.ex-sets{font-size:12px;color:var(--muted);font-family:monospace}
+
+/* EXERCISE DETAIL */
+.ex-detail-name{font-size:22px;font-weight:700;margin-bottom:4px}
+.ex-muscles{font-size:12px;color:var(--teal);margin-bottom:12px}
+.cue-list{list-style:none;margin-bottom:14px}
+.cue-list li{display:flex;gap:8px;margin-bottom:7px;font-size:13px;color:var(--muted);line-height:1.4}
+.cue-arrow{color:var(--orange);flex-shrink:0}
+.set-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 0;border-bottom:.5px solid var(--border)}
+.set-label{font-size:13px}
+.set-done{font-size:12px;font-family:monospace}
+.timer-box{background:var(--orange-dim);border:1px solid var(--orange);border-radius:12px;
+  padding:12px;text-align:center;margin:12px 0}
+.timer-label{font-size:11px;color:var(--muted);margin-bottom:2px}
+.timer-value{font-size:38px;font-weight:700;font-family:monospace;color:var(--orange)}
+
+/* SUPPLEMENTS */
+.supp-group{margin-bottom:20px}
+.supp-group-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+.supp-card{border-radius:12px;padding:14px;margin-bottom:8px;cursor:pointer;border:1.5px solid}
+.supp-card.bought{opacity:.5;border-color:var(--border)!important;background:var(--card)!important}
+.supp-name{font-size:16px;font-weight:700}
+.supp-form{font-size:11px;color:var(--muted);margin-bottom:6px}
+.supp-dose{background:#222;padding:3px 9px;border-radius:6px;font-size:12px;font-family:monospace;font-weight:700;display:inline-block}
+.supp-freq{font-size:12px;color:var(--muted);margin-left:8px}
+.supp-price{font-size:12px;color:var(--green);font-family:monospace;font-weight:700;margin-top:6px}
+.supp-monthly{font-size:11px;color:var(--dim2)}
+.supp-timing{font-size:12px;color:var(--text);margin-top:6px}
+.supp-caution{font-size:11px;color:var(--dim2);margin-top:5px;line-height:1.4}
+.supp-target{font-size:11px;font-family:monospace;margin-top:5px}
+.bought-badge{font-size:10px;background:var(--border);color:var(--muted);padding:1px 7px;border-radius:20px;margin-left:6px}
+
+.price-summary{background:var(--card2);border:.5px solid var(--border2);border-radius:12px;overflow:hidden;margin-bottom:16px}
+.price-row{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:.5px solid var(--border)}
+.price-row:last-child{border-bottom:none;background:#222}
+.price-name{font-size:13px}
+.price-pkg{font-size:12px;color:var(--muted);margin-top:1px}
+.price-val{font-size:13px;font-family:monospace;font-weight:700}
+.price-mon{font-size:11px;color:var(--dim2)}
+.total-label{font-size:14px;font-weight:700}
+.total-val{font-size:22px;font-weight:700;font-family:monospace;color:var(--orange)}
+
+.schedule-block{background:var(--card);border:.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.sched-time{font-size:11px;color:var(--orange);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.sched-item{display:flex;gap:8px;padding:4px 0;border-bottom:.5px solid var(--border);align-items:center}
+.sched-item:last-child{border-bottom:none}
+.sched-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);flex-shrink:0}
+.sched-name{font-size:13px}
+
+/* GARMIN */
+.garmin-saved{font-size:13px;color:var(--teal);margin-top:8px;text-align:center}
+
+/* INFO BOX */
+.info-box{border-radius:12px;padding:13px;margin-bottom:10px}
+.info-box-label{font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+.info-row{display:flex;gap:8px;margin-bottom:5px;align-items:flex-start}
+.info-arrow{flex-shrink:0;font-size:11px;margin-top:2px}
+.info-text{font-size:12px;color:var(--muted);line-height:1.4}
+
+/* BOTTOM PADDING */
+.spacer{height:20px}
+</style>
+</head>
+<body>
+
+<!-- ═══════ PAGE: HUB ═══════ -->
+<div id="page-hub" class="page active">
+  <div class="hub-header">
+    <div class="hub-label">Метаболический протокол · 41 год · Torres Vedras</div>
+    <div class="hub-title">Health Dashboard</div>
+    <div class="badges">
+      <span class="badge badge-red">HOMA-IR 7.55</span>
+      <span class="badge badge-red">HbA1c 5.9%</span>
+      <span class="badge badge-amber">LDL 162</span>
+      <span class="badge badge-amber">Гомоцист. 15.82</span>
+      <span class="badge badge-blue">Vit D 30</span>
+      <span class="badge badge-green">Старт 106.4 кг</span>
+    </div>
+  </div>
+
+  <button class="nav-card nav-card-teal" onclick="showPage('weight')">
+    <div class="nav-card-head">
+      <span class="nav-card-emoji">⚖️</span>
+      <span class="nav-card-title">Трекер веса</span>
+      <span class="nav-card-badge">106.4 → 95 → 90 кг</span>
+      <span class="arrow" style="margin-left:auto">↗</span>
+    </div>
+    <div class="nav-card-desc">График веса с прогнозом, кольца прогресса к целям, темп кг/нед</div>
+    <div class="nav-card-pills">
+      <span class="pill">Прогресс к 95 кг</span>
+      <span class="pill">График + прогноз</span>
+      <span class="pill">ETA цели</span>
+    </div>
+  </button>
+
+  <button class="nav-card nav-card-orange" onclick="showPage('garmin')">
+    <div class="nav-card-head">
+      <span class="nav-card-emoji">📊</span>
+      <span class="nav-card-title">Garmin трекер</span>
+      <span class="nav-card-badge">Активность × вес</span>
+      <span class="arrow" style="margin-left:auto">↗</span>
+    </div>
+    <div class="nav-card-desc">Вечерний лог из Garmin Connect. ИИ ищет паттерны между тренировками и весом</div>
+    <div class="nav-card-pills">
+      <span class="pill">Шаги · Сон · Калории</span>
+      <span class="pill">AI-анализ паттернов</span>
+    </div>
+  </button>
+
+  <button class="nav-card nav-card-orange" style="border-color:#ff9f60" onclick="showPage('workout')">
+    <div class="nav-card-head">
+      <span class="nav-card-emoji">🏋️</span>
+      <span class="nav-card-title">Street Workout</span>
+      <span class="nav-card-badge" style="background:#3a1800;color:#ff9f60">Пн / Ср / Пт</span>
+      <span class="arrow" style="margin-left:auto">↗</span>
+    </div>
+    <div class="nav-card-desc">3 тренировки в неделю на уличной площадке. Таймер отдыха, техника, лог подходов</div>
+    <div class="nav-card-pills" style="">
+      <span class="pill" style="color:#ff9f60;border-color:#cc6a20;background:#3a1800">Push · Pull · Circuit</span>
+      <span class="pill" style="color:#ff9f60;border-color:#cc6a20;background:#3a1800">Таймер отдыха</span>
+    </div>
+  </button>
+
+  <button class="nav-card nav-card-blue" onclick="showPage('supps')">
+    <div class="nav-card-head">
+      <span class="nav-card-emoji">💊</span>
+      <span class="nav-card-title">Препараты</span>
+      <span class="nav-card-badge">~€72/мес</span>
+      <span class="arrow" style="margin-left:auto">↗</span>
+    </div>
+    <div class="nav-card-desc">9 позиций с дозировками, расписанием и ценами iHerb. Обоснование по анализам</div>
+    <div class="nav-card-pills">
+      <span class="pill">Берберин · D3 · Омега-3</span>
+      <span class="pill">Цены €</span>
+      <span class="pill">Расписание</span>
+    </div>
+  </button>
+
+  <div class="steps-list">
+    <div style="font-size:11px;color:var(--dim2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">Следующие шаги</div>
+    <div class="step-row"><span class="step-dot" style="color:var(--red)">◦</span><span class="step-text">Записаться к эндокринологу с результатами анализов</span></div>
+    <div class="step-row"><span class="step-dot" style="color:#fbbf24">◦</span><span class="step-text">Заказать первую партию добавок на iHerb (~€145)</span></div>
+    <div class="step-row"><span class="step-dot" style="color:var(--teal)">◦</span><span class="step-text">Пересдать HOMA-IR, D3, гомоцистеин через 3 месяца</span></div>
+  </div>
+</div>
+
+<!-- ═══════ PAGE: WEIGHT ═══════ -->
+<div id="page-weight" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="showPage('hub')">← Назад</button>
+    <span class="page-title">Трекер веса</span>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="form-grid">
+      <div>
+        <label>Вес (кг)</label>
+        <input type="number" id="w-input" step="0.1" placeholder="106.4" style="font-size:22px;font-weight:700;font-family:monospace">
+      </div>
+      <div>
+        <label>Дата</label>
+        <input type="date" id="w-date">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-teal" onclick="addWeight()">Записать</button>
+    </div>
+    <div id="w-saved" style="display:none" class="garmin-saved">✓ Сохранено!</div>
+  </div>
+
+  <div id="weight-hero" class="weight-hero"></div>
+  <div id="weight-goals" class="goals-row"></div>
+  <div id="weight-stats" class="stats-grid"></div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('weight','chart')">График</button>
+    <button class="tab" onclick="switchTab('weight','history')">История</button>
+  </div>
+
+  <div id="weight-tab-chart">
+    <div class="chart-legend">
+      <span><span class="legend-dot" style="background:#1d9e75"></span>Факт</span>
+      <span><span class="legend-dot" style="background:#ff6b2b"></span>Прогноз</span>
+    </div>
+    <div class="chart-wrap" style="height:200px"><canvas id="weight-chart"></canvas></div>
+  </div>
+  <div id="weight-tab-history" style="display:none">
+    <div id="weight-history-list"></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ═══════ PAGE: GARMIN ═══════ -->
+<div id="page-garmin" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="showPage('hub')">← Назад</button>
+    <span class="page-title">Garmin трекер</span>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="form-grid">
+      <div><label>Дата</label><input type="date" id="g-date"></div>
+      <div><label>Вес (кг)</label><input type="number" id="g-weight" step="0.1" placeholder="106.4"></div>
+      <div><label>Шаги</label><input type="number" id="g-steps" placeholder="8500"></div>
+      <div><label>Активных мин.</label><input type="number" id="g-active" placeholder="45"></div>
+      <div><label>Калорий сожжено</label><input type="number" id="g-cal" placeholder="2400"></div>
+      <div><label>Сон (ч)</label><input type="number" id="g-sleep" step="0.5" placeholder="7.5"></div>
+      <div><label>HR зона 2 (мин)</label><input type="number" id="g-z2" placeholder="30"></div>
+      <div><label>HR зона 3+ (мин)</label><input type="number" id="g-z3" placeholder="15"></div>
+      <div class="full">
+        <label>Тип активности</label>
+        <select id="g-type">
+          <option>Rest</option><option>Walk</option><option>Run</option>
+          <option selected>Strength</option><option>Cycling</option>
+          <option>Swim</option><option>Yoga/Stretch</option><option>Mixed</option>
+        </select>
+      </div>
+      <div class="full">
+        <label>Заметки</label>
+        <textarea id="g-notes" placeholder="TRF окно, самочувствие, питание..."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-teal" onclick="addGarmin()">Сохранить запись</button>
+    </div>
+    <div id="g-saved" style="display:none" class="garmin-saved">✓ Сохранено!</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('garmin','charts')">Графики</button>
+    <button class="tab" onclick="switchTab('garmin','history')">История</button>
+    <button class="tab" onclick="switchTab('garmin','insights')">ИИ-анализ</button>
+  </div>
+
+  <div id="garmin-tab-charts">
+    <div id="garmin-no-data" style="color:var(--muted);font-size:14px;text-align:center;padding:20px 0">Нужно минимум 2 записи для графиков</div>
+    <div id="garmin-charts-content" style="display:none">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:6px">Вес (кг)</p>
+      <div class="chart-wrap" style="height:160px"><canvas id="g-chart-weight"></canvas></div>
+      <p style="font-size:12px;color:var(--muted);margin:12px 0 6px">Шаги (тыс.)</p>
+      <div class="chart-wrap" style="height:140px"><canvas id="g-chart-steps"></canvas></div>
+      <p style="font-size:12px;color:var(--muted);margin:12px 0 6px">Активные минуты / Сон</p>
+      <div class="chart-wrap" style="height:140px"><canvas id="g-chart-active"></canvas></div>
+    </div>
+  </div>
+  <div id="garmin-tab-history" style="display:none">
+    <div id="garmin-history-list"></div>
+  </div>
+  <div id="garmin-tab-insights" style="display:none">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">ИИ анализирует всю историю и ищет паттерны между активностью и весом.</p>
+    <button class="btn btn-teal" id="ai-btn" onclick="runAIAnalysis()">Анализировать паттерны ↗</button>
+    <div id="ai-result" style="margin-top:14px;font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-wrap"></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ═══════ PAGE: WORKOUT LIST ═══════ -->
+<div id="page-workout" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="showPage('hub')">← Назад</button>
+    <span class="page-title">Street Workout</span>
+  </div>
+  <div id="workout-cards"></div>
+  <div id="workout-history-section" style="margin-top:16px">
+    <div style="font-size:11px;color:var(--dim2);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px">История</div>
+    <div id="workout-history-list"></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ═══════ PAGE: WORKOUT DETAIL ═══════ -->
+<div id="page-workout-detail" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="showPage('workout')">← К программе</button>
+    <span class="page-title" id="wd-title">Тренировка</span>
+  </div>
+  <div id="wd-progress-bar" style="height:4px;background:var(--border);border-radius:2px;margin-bottom:14px">
+    <div id="wd-progress-fill" style="height:4px;background:var(--orange);border-radius:2px;width:0%;transition:width .4s"></div>
+  </div>
+  <div id="wd-exercise-list"></div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ═══════ PAGE: EXERCISE DETAIL ═══════ -->
+<div id="page-exercise" class="page">
+  <div class="topbar">
+    <button class="back-btn" id="ex-back-btn">← К тренировке</button>
+    <span class="page-title" id="ex-page-title">Упражнение</span>
+  </div>
+  <div class="card" style="margin-bottom:12px">
+    <div class="ex-detail-name" id="ex-name"></div>
+    <div class="ex-muscles" id="ex-muscles"></div>
+    <ul class="cue-list" id="ex-cues"></ul>
+    <div id="ex-timer" style="display:none" class="timer-box">
+      <div class="timer-label">ОТДЫХ</div>
+      <div class="timer-value" id="ex-timer-val">60</div>
+    </div>
+    <div id="ex-sets-list"></div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-orange" id="ex-log-btn" onclick="logExerciseSet()">✓ Подход выполнен</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- ═══════ PAGE: SUPPLEMENTS ═══════ -->
+<div id="page-supps" class="page">
+  <div class="topbar">
+    <button class="back-btn" onclick="showPage('hub')">← Назад</button>
+    <span class="page-title">Препараты</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('supps','list')">Список</button>
+    <button class="tab" onclick="switchTab('supps','prices')">Цены</button>
+    <button class="tab" onclick="switchTab('supps','schedule')">Расписание</button>
+    <button class="tab" onclick="switchTab('supps','why')">Почему</button>
+  </div>
+  <div id="supps-tab-list"><div id="supps-list-content"></div></div>
+  <div id="supps-tab-prices" style="display:none"><div id="supps-prices-content"></div></div>
+  <div id="supps-tab-schedule" style="display:none"><div id="supps-schedule-content"></div></div>
+  <div id="supps-tab-why" style="display:none"><div id="supps-why-content"></div></div>
+  <div class="spacer"></div>
+</div>
+
+<script>
+// ════════════════════════════════
+// DATA
+// ════════════════════════════════
+const WEIGHT_KEY = 'hd-weight';
+const GARMIN_KEY = 'hd-garmin';
+const WORKOUT_KEY = 'hd-workouts';
+const BOUGHT_KEY = 'hd-bought';
+
+const START_WEIGHT = 106.4;
+const GOAL1 = 95, GOAL2 = 90;
+const START_DATE = '2026-05-01';
+
+function load(key, def) { try { return JSON.parse(localStorage.getItem(key)) || def; } catch { return def; } }
+function save(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
+
+let weightData = load(WEIGHT_KEY, [{date: START_DATE, weight: START_WEIGHT}]);
+let garminData = load(GARMIN_KEY, []);
+let workoutLogs = load(WORKOUT_KEY, []);
+let boughtSet = new Set(load(BOUGHT_KEY, []));
+
+// ════════════════════════════════
+// ROUTER
+// ════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'weight') renderWeight();
+  if (id === 'garmin') renderGarmin();
+  if (id === 'workout') renderWorkoutList();
+  if (id === 'supps') renderSupps();
+}
+
+function switchTab(page, tab) {
+  const tabs = document.querySelectorAll('#page-' + page + ' .tab');
+  tabs.forEach((t, i) => t.classList.remove('active'));
+  const tabNames = {
+    weight: ['chart','history'],
+    garmin: ['charts','history','insights'],
+    supps: ['list','prices','schedule','why']
+  }[page];
+  const idx = tabNames.indexOf(tab);
+  if (idx >= 0) tabs[idx].classList.add('active');
+  tabNames.forEach(t => {
+    const el = document.getElementById(page + '-tab-' + t);
+    if (el) el.style.display = t === tab ? '' : 'none';
+  });
+  if (page === 'garmin' && tab === 'charts') renderGarminCharts();
+  if (page === 'garmin' && tab === 'history') renderGarminHistory();
+}
+
+// ════════════════════════════════
+// UTILS
+// ════════════════════════════════
+function fmtDate(d) {
+  const dt = new Date(d + 'T12:00:00');
+  return dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+}
+function daysBetween(d1, d2) { return Math.round((new Date(d2) - new Date(d1)) / 86400000); }
+function addDays(d, n) { const dt = new Date(d + 'T12:00:00'); dt.setDate(dt.getDate() + n); return dt.toISOString().slice(0,10); }
+
+function svgRing(pct, color, size, stroke) {
+  const r = (size - stroke) / 2;
+  const circ = 2 * Math.PI * r;
+  const dash = Math.min(pct, 100) / 100 * circ;
+  const cx = size / 2, cy = size / 2;
+  return `<svg width="${size}" height="${size}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2a2a2a" stroke-width="${stroke}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}"
+      stroke-dasharray="${dash} ${circ}" stroke-linecap="round"
+      transform="rotate(-90 ${cx} ${cy})"/>
+  </svg>`;
+}
+
+function calcTrendRate(entries) {
+  if (entries.length < 2) return 0;
+  const pts = entries.map(e => ({ x: daysBetween(START_DATE, e.date), y: e.weight }));
+  const n = pts.length, mx = pts.reduce((s,p)=>s+p.x,0)/n, my = pts.reduce((s,p)=>s+p.y,0)/n;
+  const num = pts.reduce((s,p)=>s+(p.x-mx)*(p.y-my),0);
+  const den = pts.reduce((s,p)=>s+(p.x-mx)**2,0);
+  return den === 0 ? 0 : num / den;
+}
+
+let _weightChart = null, _gChartW = null, _gChartS = null, _gChartA = null;
+function destroyChart(ref) { if (ref) { try { ref.destroy(); } catch {} } return null; }
+
+// ════════════════════════════════
+// WEIGHT PAGE
+// ════════════════════════════════
+function addWeight() {
+  const w = parseFloat(document.getElementById('w-input').value);
+  const d = document.getElementById('w-date').value;
+  if (!w || !d) return;
+  weightData = weightData.filter(e => e.date !== d);
+  weightData.push({ date: d, weight: parseFloat(w.toFixed(1)) });
+  weightData.sort((a,b) => a.date.localeCompare(b.date));
+  save(WEIGHT_KEY, weightData);
+  document.getElementById('w-input').value = '';
+  const sv = document.getElementById('w-saved');
+  sv.style.display = 'block';
+  setTimeout(() => sv.style.display = 'none', 2000);
+  renderWeight();
+}
+
+function deleteWeight(date) {
+  if (date === START_DATE) return;
+  weightData = weightData.filter(e => e.date !== date);
+  save(WEIGHT_KEY, weightData);
+  renderWeight();
+}
+
+function renderWeight() {
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('w-date').value = today;
+
+  const latest = weightData[weightData.length - 1];
+  const lost = parseFloat((START_WEIGHT - latest.weight).toFixed(1));
+  const toG1 = parseFloat((latest.weight - GOAL1).toFixed(1));
+  const toG2 = parseFloat((latest.weight - GOAL2).toFixed(1));
+  const pct1 = Math.min(100, Math.round(lost / (START_WEIGHT - GOAL1) * 100));
+  const pct2 = Math.min(100, Math.round(lost / (START_WEIGHT - GOAL2) * 100));
+  const dailyRate = calcTrendRate(weightData);
+  const weekRate = parseFloat((dailyRate * 7).toFixed(2));
+  const eta1days = dailyRate < 0 ? Math.ceil(toG1 / Math.abs(dailyRate)) : null;
+  const eta2days = dailyRate < 0 ? Math.ceil(toG2 / Math.abs(dailyRate)) : null;
+  const eta1 = eta1days ? addDays(latest.date, eta1days) : null;
+  const eta2 = eta2days ? addDays(latest.date, eta2days) : null;
+
+  document.getElementById('weight-hero').innerHTML = `
+    <div class="weight-label">Сейчас</div>
+    <div class="weight-value">${latest.weight.toFixed(1)}</div>
+    <div class="weight-unit">кг</div>
+    <div class="weight-delta" style="color:${lost > 0 ? '#22c55e' : lost < 0 ? '#ff6b2b' : '#888'}">
+      ${lost > 0 ? '−' + lost + ' кг от старта 🎉' : lost < 0 ? '+' + Math.abs(lost) + ' кг от старта' : 'Стартовый вес'}
+    </div>
+    <div style="font-size:12px;color:var(--dim2);margin-top:4px">${fmtDate(latest.date)}</div>
+  `;
+
+  const ringTeal = '#1d9e75', ringGreen = '#22c55e';
+  document.getElementById('weight-goals').innerHTML = `
+    <div class="goal-card">
+      <div class="goal-tag" style="color:${ringTeal}">Этап 1</div>
+      <div class="goal-ring-wrap">
+        ${svgRing(pct1, ringTeal, 78, 7)}
+        <div class="ring-pct" style="color:${ringTeal}">${pct1}%</div>
+      </div>
+      <div class="goal-kg" style="color:var(--text)">${GOAL1} кг</div>
+      <div class="goal-sub">${toG1 > 0 ? 'ещё −' + toG1 + ' кг' : '✓ достигнуто!'}</div>
+      ${eta1 && toG1 > 0 ? `<div class="goal-eta">~${fmtDate(eta1)}<br><span style="color:var(--dim2)">через ${eta1days} дн.</span></div>` : ''}
+    </div>
+    <div class="goal-card">
+      <div class="goal-tag" style="color:${ringGreen}">Цель</div>
+      <div class="goal-ring-wrap">
+        ${svgRing(pct2, ringGreen, 78, 7)}
+        <div class="ring-pct" style="color:${ringGreen}">${pct2}%</div>
+      </div>
+      <div class="goal-kg" style="color:var(--text)">${GOAL2} кг</div>
+      <div class="goal-sub">${toG2 > 0 ? 'ещё −' + toG2 + ' кг' : '✓ достигнуто!'}</div>
+      ${eta2 && toG2 > 0 ? `<div class="goal-eta">~${fmtDate(eta2)}<br><span style="color:var(--dim2)">через ${eta2days} дн.</span></div>` : ''}
+    </div>
+  `;
+
+  document.getElementById('weight-stats').innerHTML = `
+    <div class="stat-box">
+      <div class="stat-label">Темп/нед</div>
+      <div class="stat-value" style="color:${weekRate < 0 ? '#22c55e' : weekRate > 0 ? '#ff6b2b' : '#888'}">
+        ${weekRate !== 0 ? (weekRate > 0 ? '+' : '') + weekRate : '—'}
+      </div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Замеров</div>
+      <div class="stat-value" style="color:var(--blue)">${weightData.length}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Дней</div>
+      <div class="stat-value" style="color:var(--teal)">${daysBetween(START_DATE, latest.date)}</div>
+    </div>
+  `;
+
+  renderWeightChart(dailyRate, latest);
+
+  const histEl = document.getElementById('weight-history-list');
+  histEl.innerHTML = [...weightData].reverse().map((e, i) => {
+    const prev = weightData[weightData.findIndex(x => x.date === e.date) - 1];
+    const diff = prev ? parseFloat((e.weight - prev.weight).toFixed(1)) : null;
+    return `<div class="history-row">
+      <div>
+        <div class="history-main">${fmtDate(e.date)}${i === 0 ? ' <span style="color:var(--teal);font-size:11px">· последний</span>' : ''}${e.date === START_DATE ? ' <span style="color:var(--orange);font-size:11px">· старт</span>' : ''}</div>
+        ${diff !== null ? `<div class="history-sub" style="color:${diff < 0 ? '#22c55e' : diff > 0 ? '#ff6b2b' : '#888'}">${diff > 0 ? '+' : ''}${diff} кг</div>` : ''}
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="history-val">${e.weight.toFixed(1)}</div>
+        ${e.date !== START_DATE ? `<button class="del-btn" onclick="deleteWeight('${e.date}')">✕</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderWeightChart(dailyRate, latest) {
+  _weightChart = destroyChart(_weightChart);
+  const actual = weightData.map(e => ({ x: fmtDate(e.date), y: e.weight }));
+  const forecast = [];
+  if (dailyRate < 0 && weightData.length >= 2) {
+    for (let i = 7; i <= 90; i += 7) {
+      const fw = parseFloat((latest.weight + dailyRate * i).toFixed(1));
+      if (fw > GOAL2 - 3) forecast.push({ x: fmtDate(addDays(latest.date, i)), y: fw });
+    }
+  }
+  const allLabels = [...actual.map(p => p.x), ...forecast.map(p => p.x)];
+  const allWeights = weightData.map(e => e.weight);
+  const yMin = Math.floor(Math.min(...allWeights, GOAL2) - 1);
+  const yMax = Math.ceil(Math.max(...allWeights) + 0.5);
+
+  const ctx = document.getElementById('weight-chart').getContext('2d');
+  _weightChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: allLabels,
+      datasets: [
+        { label: 'Факт', data: actual.map(p => p.y).concat(forecast.map(() => null)),
+          borderColor: '#1d9e75', backgroundColor: 'transparent', borderWidth: 2.5,
+          pointRadius: 4, pointBackgroundColor: '#1d9e75', tension: 0.3 },
+        { label: 'Прогноз', data: actual.map(() => null).concat(forecast.map(p => p.y)),
+          borderColor: '#ff6b2b', backgroundColor: 'transparent', borderWidth: 1.5,
+          borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: '#ff6b2b', tension: 0.3 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false },
+        annotation: { annotations: {
+          g1: { type: 'line', yMin: GOAL1, yMax: GOAL1, borderColor: '#ff6b2b', borderWidth: 1, borderDash: [4,3] },
+          g2: { type: 'line', yMin: GOAL2, yMax: GOAL2, borderColor: '#22c55e', borderWidth: 1, borderDash: [4,3] }
+        }}
+      },
+      scales: {
+        x: { ticks: { color: '#888', font: { size: 10 }, maxRotation: 0 }, grid: { color: '#1a1a1a' } },
+        y: { min: yMin, max: yMax, ticks: { color: '#888', font: { size: 10 } }, grid: { color: '#1a1a1a' } }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════
+// GARMIN PAGE
+// ════════════════════════════════
+function addGarmin() {
+  const d = document.getElementById('g-date').value;
+  if (!d) return;
+  const entry = {
+    date: d,
+    weight: document.getElementById('g-weight').value || null,
+    steps: document.getElementById('g-steps').value || null,
+    activeMinutes: document.getElementById('g-active').value || null,
+    caloriesBurned: document.getElementById('g-cal').value || null,
+    sleepHours: document.getElementById('g-sleep').value || null,
+    hrZone2: document.getElementById('g-z2').value || null,
+    hrZone3plus: document.getElementById('g-z3').value || null,
+    activityType: document.getElementById('g-type').value,
+    notes: document.getElementById('g-notes').value || null,
+  };
+  garminData = garminData.filter(e => e.date !== d);
+  garminData.push(entry);
+  garminData.sort((a,b) => a.date.localeCompare(b.date));
+  save(GARMIN_KEY, garminData);
+  ['g-weight','g-steps','g-active','g-cal','g-sleep','g-z2','g-z3','g-notes'].forEach(id => document.getElementById(id).value = '');
+  const sv = document.getElementById('g-saved');
+  sv.style.display = 'block';
+  setTimeout(() => sv.style.display = 'none', 2000);
+  renderGarminHistory();
+}
+
+function renderGarmin() {
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('g-date').value = today;
+  renderGarminHistory();
+  const hasData = garminData.length >= 2;
+  document.getElementById('garmin-no-data').style.display = hasData ? 'none' : 'block';
+  document.getElementById('garmin-charts-content').style.display = hasData ? '' : 'none';
+  if (hasData) renderGarminCharts();
+}
+
+function renderGarminHistory() {
+  const el = document.getElementById('garmin-history-list');
+  if (!el) return;
+  if (garminData.length === 0) { el.innerHTML = '<p style="color:var(--muted);font-size:14px;padding:10px 0">Записей нет. Начни логировать!</p>'; return; }
+  el.innerHTML = [...garminData].reverse().map(e => `
+    <div class="card" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px">
+        <div>
+          <span style="font-size:13px;font-weight:600">${fmtDate(e.date)}</span>
+          <span style="font-size:10px;background:var(--teal-dim);color:#6ee7b7;padding:1px 7px;border-radius:20px;margin-left:6px">${e.activityType}</span>
+        </div>
+        <button class="del-btn" onclick="deleteGarmin('${e.date}')">✕</button>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        ${e.weight ? `<span style="font-size:12px"><span style="color:var(--muted)">Вес</span> <b>${e.weight} кг</b></span>` : ''}
+        ${e.steps ? `<span style="font-size:12px"><span style="color:var(--muted)">Шаги</span> <b>${parseInt(e.steps).toLocaleString()}</b></span>` : ''}
+        ${e.activeMinutes ? `<span style="font-size:12px"><span style="color:var(--muted)">Актив.</span> <b>${e.activeMinutes} мин</b></span>` : ''}
+        ${e.sleepHours ? `<span style="font-size:12px"><span style="color:var(--muted)">Сон</span> <b>${e.sleepHours}ч</b></span>` : ''}
+        ${e.caloriesBurned ? `<span style="font-size:12px"><span style="color:var(--muted)">Ккал</span> <b>${parseInt(e.caloriesBurned).toLocaleString()}</b></span>` : ''}
+      </div>
+      ${e.notes ? `<p style="font-size:11px;color:var(--dim2);margin-top:5px;font-style:italic">${e.notes}</p>` : ''}
+    </div>
+  `).join('');
+}
+
+function deleteGarmin(date) {
+  garminData = garminData.filter(e => e.date !== date);
+  save(GARMIN_KEY, garminData);
+  renderGarmin();
+}
+
+function renderGarminCharts() {
+  if (garminData.length < 2) return;
+  const labels = garminData.map(e => fmtDate(e.date));
+  const weights = garminData.map(e => e.weight ? parseFloat(e.weight) : null);
+  const steps = garminData.map(e => e.steps ? Math.round(parseInt(e.steps)/1000) : null);
+  const active = garminData.map(e => e.activeMinutes ? parseInt(e.activeMinutes) : null);
+  const sleep = garminData.map(e => e.sleepHours ? parseFloat(e.sleepHours) : null);
+
+  _gChartW = destroyChart(_gChartW);
+  _gChartS = destroyChart(_gChartS);
+  _gChartA = destroyChart(_gChartA);
+
+  const commonOpts = (color) => ({
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#888', font: { size: 10 }, maxRotation: 0 }, grid: { color: '#1a1a1a' } },
+      y: { ticks: { color: '#888', font: { size: 10 } }, grid: { color: '#1a1a1a' } }
+    }
+  });
+
+  if (document.getElementById('g-chart-weight')) {
+    _gChartW = new Chart(document.getElementById('g-chart-weight').getContext('2d'), {
+      type: 'line', data: { labels, datasets: [{ data: weights, borderColor: '#1d9e75', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#1d9e75', tension: 0.3, spanGaps: true }] },
+      options: commonOpts('#1d9e75')
+    });
+  }
+  if (document.getElementById('g-chart-steps')) {
+    _gChartS = new Chart(document.getElementById('g-chart-steps').getContext('2d'), {
+      type: 'bar', data: { labels, datasets: [{ data: steps, backgroundColor: '#378add', borderRadius: 4 }] },
+      options: commonOpts('#378add')
+    });
+  }
+  if (document.getElementById('g-chart-active')) {
+    _gChartA = new Chart(document.getElementById('g-chart-active').getContext('2d'), {
+      type: 'line', data: {
+        labels,
+        datasets: [
+          { label: 'Активн.мин', data: active, borderColor: '#ba7517', borderWidth: 2, pointRadius: 2, tension: 0.3, spanGaps: true },
+          { label: 'Сон ч', data: sleep, borderColor: '#7f77dd', borderWidth: 2, pointRadius: 2, borderDash: [4,3], tension: 0.3, spanGaps: true }
+        ]
+      },
+      options: { ...commonOpts(), plugins: { legend: { display: true, labels: { color: '#888', boxWidth: 10, font: { size: 11 } } } } }
+    });
+  }
+}
+
+async function runAIAnalysis() {
+  if (garminData.length < 3) { document.getElementById('ai-result').textContent = '⚠ Нужно минимум 3 записи для анализа.'; return; }
+  const btn = document.getElementById('ai-btn');
+  btn.disabled = true; btn.textContent = 'Анализирую...';
+  document.getElementById('ai-result').textContent = '';
+  const sys = `Ты спортивный тренер и метаболический нутрициолог. Пациент: мужчина 41 год, HOMA-IR 7.55, HbA1c 5.9%, LDL 162. Протокол: low-carb, TRF 8-10ч, силовые 3×/нед, берберин, магний, D3. Цель: снизить вес с 106.4 до 90 кг, улучшить инсулинорезистентность. Проанализируй данные из Garmin и найди паттерны: какие типы активности коррелируют со снижением веса, оптимальное кол-во шагов, влияние сна. Дай 3 конкретных рекомендации. Отвечай по-русски кратко.`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 800, system: sys,
+        messages: [{ role: 'user', content: 'Данные: ' + JSON.stringify(garminData) }] })
+    });
+    const data = await res.json();
+    document.getElementById('ai-result').textContent = data.content?.map(b => b.text || '').join('') || 'Ошибка ответа';
+  } catch(e) { document.getElementById('ai-result').textContent = 'Ошибка соединения. Попробуй снова.'; }
+  btn.disabled = false; btn.textContent = 'Анализировать снова ↗';
+}
+
+// ════════════════════════════════
+// WORKOUT
+// ════════════════════════════════
+const WORKOUTS = [
+  { id: 'A', day: 'ПОНЕДЕЛЬНИК', label: 'PUSH + CORE', emoji: '💪', desc: 'Жим · Трицепс · Плечи · Пресс', color: '#ff6b2b', colorDim: '#2a1208',
+    exercises: [
+      { name: 'Отжимания', sets: 4, reps: '12–15', rest: 60, muscles: 'Грудь · Трицепс · Плечи',
+        cues: ['Тело прямое — не прогибай поясницу', 'Спускайся медленно: 3 сек вниз', 'Локти под 45° к телу'] },
+      { name: 'Узкие отжимания', sets: 3, reps: '8–10', rest: 60, muscles: 'Трицепс · Внутренняя грудь',
+        cues: ['Руки образуют ромб под грудью', 'Полный диапазон до касания пола', 'Жжение в трицепсе — правильно'] },
+      { name: 'Отжимания на брусьях', sets: 3, reps: '10–12', rest: 90, muscles: 'Трицепс · Нижняя грудь',
+        cues: ['Чуть наклонись вперёд — больше грудь', 'Локти назад, не в стороны', 'Медленный контролируемый спуск'] },
+      { name: 'Подъём ног в висе', sets: 3, reps: '10–12', rest: 60, muscles: 'Пресс · Сгибатели бедра',
+        cues: ['Подними колени выше бёдер', 'Без маха — только силой пресса', 'На пике — задержись 1 сек'] },
+      { name: 'Планка', sets: 3, reps: '45 сек', rest: 45, muscles: 'Кор · Поясница',
+        cues: ['Таз не задирай и не опускай', 'Смотри в пол — шея нейтральна', 'Дыши! 4 сек вдох, 4 сек выдох'] },
+    ]
+  },
+  { id: 'B', day: 'СРЕДА', label: 'PULL + НОГИ', emoji: '🔥', desc: 'Спина · Бицепс · Квадрицепс · Ягодицы', color: '#5b9cf6', colorDim: '#0a1628',
+    exercises: [
+      { name: 'Подтягивания', sets: 4, reps: '6–8', rest: 90, muscles: 'Широчайшие · Бицепс',
+        cues: ['Начинай с депрессии лопаток', 'Подбородок выше перекладины', 'Спускайся медленно: 3–4 сек'] },
+      { name: 'Горизонтальные тяги', sets: 3, reps: '12–15', rest: 60, muscles: 'Средняя спина · Задн. плечо',
+        cues: ['Найди низкую перекладину', 'Тело прямое от пяток до плеч', 'Тяни грудь к перекладине'] },
+      { name: 'Приседания', sets: 4, reps: '20', rest: 60, muscles: 'Квадрицепс · Ягодицы',
+        cues: ['Бёдра ниже колен — полный присед', 'Колени в линии со вторым пальцем', 'Выдох при подъёме — сожми ягодицы'] },
+      { name: 'Болгарские выпады', sets: 3, reps: '10 каждой', rest: 75, muscles: 'Ягодицы · Квадрицепс',
+        cues: ['Задняя нога на скамейке', 'Колено передней ноги не за носок', 'Опускайся вертикально вниз'] },
+      { name: 'Подъём коленей в висе', sets: 3, reps: '12', rest: 60, muscles: 'Нижний пресс',
+        cues: ['Контролируй спуск — не бросай ноги', 'Пресс в постоянном напряжении', 'Медленнее если раскачиваешься'] },
+    ]
+  },
+  { id: 'C', day: 'ПЯТНИЦА', label: 'СИЛОВАЯ СХЕМА', emoji: '⚡', desc: 'Всё тело · Метаболический удар', color: '#22c55e', colorDim: '#0a1f10',
+    exercises: [
+      { name: 'Бёрпи', sets: 3, reps: '10', rest: 75, muscles: 'Всё тело · Кардио',
+        cues: ['Земля → прыжок → максимальная высота', 'Мягко приземляйся на носки', 'Темп средний — держи технику'] },
+      { name: 'Подтягивания MAX', sets: 3, reps: 'MAX', rest: 90, muscles: 'Спина · Бицепс',
+        cues: ['Выкладывайся полностью каждый раз', 'Считай только чистые повторения', 'Запиши результат для прогресса'] },
+      { name: 'Взрывные отжимания', sets: 3, reps: '12', rest: 75, muscles: 'Грудь · Взрывная сила',
+        cues: ['Фаза подъёма — максимально быстро', 'Фаза спуска — 2 сек контроль', 'Если легко — добавь хлопок'] },
+      { name: 'Прыжковые приседания', sets: 3, reps: '15', rest: 60, muscles: 'Ноги · Мощность',
+        cues: ['Присед до параллели — взрыв вверх', 'Мягкое приземление на всю стопу', 'Колени мягкие при касании'] },
+      { name: 'Отжимания на брусьях', sets: 3, reps: '12', rest: 75, muscles: 'Трицепс · Грудь',
+        cues: ['Финальный жим — выложись', 'Если легко — пауза 2 сек внизу', 'Полный диапазон до прямых рук'] },
+    ]
+  }
+];
+
+let currentWorkout = null;
+let currentExIdx = 0;
+let currentSet = 1;
+let setLogs = {};
+let timerInterval = null;
+
+function renderWorkoutList() {
+  const today = new Date().getDay();
+  const todayMap = { 1: 'A', 3: 'B', 5: 'C' };
+  const todayId = todayMap[today];
+
+  document.getElementById('workout-cards').innerHTML = WORKOUTS.map(w => {
+    const lastDone = workoutLogs.find(l => l.workoutId === w.id);
+    const totalSets = w.exercises.reduce((s, e) => s + e.sets, 0);
+    return `<div class="card workout-card card-accent" style="border-color:${w.color};background:${w.colorDim};margin-bottom:10px" onclick="startWorkout('${w.id}')">
+      <div class="workout-head">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+            <span style="font-size:10px;color:${w.color};font-weight:700;letter-spacing:.1em">${w.day}</span>
+            <span style="font-size:18px">${w.emoji}</span>
+            ${w.id === todayId ? '<span class="today-badge">СЕГОДНЯ</span>' : ''}
+          </div>
+          <div class="workout-name">${w.label}</div>
+          <div class="workout-desc">${w.desc} · ${w.exercises.length} упр.</div>
+        </div>
+        <div style="text-align:right">
+          <div class="workout-sets" style="color:${w.color}">${totalSets}</div>
+          <div class="workout-sets-label">подходов</div>
+          ${lastDone ? `<div style="font-size:10px;color:var(--dim2);margin-top:4px">${fmtDate(lastDone.date)}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const histEl = document.getElementById('workout-history-list');
+  if (workoutLogs.length === 0) { histEl.innerHTML = '<p style="color:var(--muted);font-size:13px">Нет записей</p>'; return; }
+  histEl.innerHTML = workoutLogs.slice(-5).reverse().map(l => `
+    <div class="history-row">
+      <span style="font-size:13px">${l.label}</span>
+      <span style="font-size:12px;color:var(--dim2);font-family:monospace">${fmtDate(l.date)}</span>
+    </div>
+  `).join('');
+}
+
+function startWorkout(id) {
+  currentWorkout = WORKOUTS.find(w => w.id === id);
+  currentExIdx = 0; currentSet = 1; setLogs = {};
+  showPage('workout-detail');
+  renderWorkoutDetail();
+}
+
+function renderWorkoutDetail() {
+  const w = currentWorkout;
+  document.getElementById('wd-title').textContent = w.label;
+  const progress = (currentExIdx / w.exercises.length) * 100;
+  document.getElementById('wd-progress-fill').style.width = progress + '%';
+
+  document.getElementById('wd-exercise-list').innerHTML = w.exercises.map((ex, i) => `
+    <div class="card" style="margin-bottom:8px;opacity:${i < currentExIdx ? .4 : 1};cursor:pointer;border-color:${i === currentExIdx ? w.color : 'var(--border)'}"
+      onclick="${i >= currentExIdx ? `showExercise(${i})` : ''}">
+      <div class="ex-row" style="border:none;padding:0">
+        <span style="font-size:13px;color:${i === currentExIdx ? w.color : i < currentExIdx ? 'var(--dim2)' : 'var(--text)'};font-weight:${i === currentExIdx ? 600 : 400}">
+          ${i < currentExIdx ? '✓ ' : i === currentExIdx ? '▶ ' : (i+1) + '. '}${ex.name}
+        </span>
+        <span style="font-size:12px;color:var(--dim2);font-family:monospace">${ex.sets}×${ex.reps}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showExercise(idx) {
+  currentExIdx = idx;
+  currentSet = 1;
+  const w = currentWorkout;
+  const ex = w.exercises[idx];
+  document.getElementById('ex-page-title').textContent = ex.name;
+  document.getElementById('ex-back-btn').onclick = () => showPage('workout-detail');
+  document.getElementById('ex-name').textContent = ex.name;
+  document.getElementById('ex-muscles').textContent = ex.muscles;
+  document.getElementById('ex-cues').innerHTML = ex.cues.map(c =>
+    `<li><span class="cue-arrow">▸</span><span>${c}</span></li>`).join('');
+  document.getElementById('ex-timer').style.display = 'none';
+  renderExSets(ex);
+  document.getElementById('ex-log-btn').textContent = '✓ Подход ' + currentSet + ' выполнен →';
+  showPage('exercise');
+}
+
+function renderExSets(ex) {
+  document.getElementById('ex-sets-list').innerHTML = Array.from({length: ex.sets}, (_, i) => {
+    const key = currentExIdx + '_' + (i+1);
+    const done = setLogs[key];
+    return `<div class="set-row">
+      <span class="set-label" style="color:${i+1 === currentSet ? 'var(--orange)' : done ? 'var(--dim2)' : 'var(--text)'}">${i+1 === currentSet ? '▶ ' : done ? '✓ ' : ''}Подход ${i+1}</span>
+      <span class="set-done" style="color:${done ? '#22c55e' : 'var(--dim2)'}">${done || ex.reps}</span>
+    </div>`;
+  }).join('');
+}
+
+function logExerciseSet() {
+  const ex = currentWorkout.exercises[currentExIdx];
+  const key = currentExIdx + '_' + currentSet;
+  const inputEl = document.createElement('input');
+  if (!ex.reps.includes('сек')) {
+    const val = prompt('Сколько повторений сделал? (цель: ' + ex.reps + ')');
+    setLogs[key] = val || ex.reps;
+  } else {
+    setLogs[key] = ex.reps;
+  }
+  startRestTimer(ex.rest);
+  if (currentSet < ex.sets) {
+    currentSet++;
+    document.getElementById('ex-log-btn').textContent = '✓ Подход ' + currentSet + ' выполнен →';
+  } else if (currentExIdx < currentWorkout.exercises.length - 1) {
+    currentExIdx++;
+    currentSet = 1;
+    setTimeout(() => { showExercise(currentExIdx); renderWorkoutDetail(); }, 100);
+    return;
+  } else {
+    finishWorkout();
+    return;
+  }
+  renderExSets(ex);
+}
+
+function startRestTimer(sec) {
+  if (timerInterval) clearInterval(timerInterval);
+  const box = document.getElementById('ex-timer');
+  const val = document.getElementById('ex-timer-val');
+  box.style.display = 'block';
+  let t = sec;
+  val.textContent = t;
+  timerInterval = setInterval(() => {
+    t--;
+    val.textContent = t;
+    if (t <= 0) { clearInterval(timerInterval); box.style.display = 'none'; }
+  }, 1000);
+}
+
+function finishWorkout() {
+  if (timerInterval) clearInterval(timerInterval);
+  const log = { date: new Date().toISOString().slice(0,10), workoutId: currentWorkout.id, label: currentWorkout.label, sets: setLogs };
+  workoutLogs.push(log);
+  save(WORKOUT_KEY, workoutLogs);
+  alert('🏆 Тренировка завершена!\n\n' + currentWorkout.label + '\nНе забудь занести в Garmin трекер!');
+  showPage('workout');
+}
+
+// ════════════════════════════════
+// SUPPLEMENTS
+// ════════════════════════════════
+const SUPPS = [
+  { id: 's1', group: 1, groupLabel: '🟠 ОБЯЗАТЕЛЬНО · НАЧАТЬ СЕЙЧАС', groupColor: '#ff6b2b', groupDim: '#2a1208',
+    name: 'Берберин', form: 'Berberine HCl', dose: '500 мг', freq: '2–3 раза в день', timing: '🕐 Во время еды (завтрак, обед, ужин)',
+    caution: '⚠ Строго с едой — натощак вызывает дискомфорт. Начни с 2×/день, через неделю добавь 3-й приём.', target: '→ ↓ HOMA-IR · ↓ LDL · ↓ HbA1c',
+    pkgPrice: 23, pkgCaps: 120, capsPerDay: 3, pkgLabel: '120 капс · Nutricost', where: 'iHerb · amazon.es' },
+  { id: 's2', group: 1, groupLabel: '🟠 ОБЯЗАТЕЛЬНО · НАЧАТЬ СЕЙЧАС', groupColor: '#ff6b2b', groupDim: '#2a1208',
+    name: 'Магний глицинат', form: 'Magnesium Bisglycinate', dose: '300–400 мг', freq: '1 раз в день', timing: '🕐 Вечером за 30 мин до сна',
+    caution: '⚠ Именно глицинат — не оксид (плохо всасывается). Не цитрат — слабит.', target: '→ ↓ HOMA-IR · ↑ сон · ↑ ЩФ',
+    pkgPrice: 18, pkgCaps: 240, capsPerDay: 1, pkgLabel: '240 табл · Doctors Best', where: 'iHerb · amazon.es' },
+  { id: 's3', group: 1, groupLabel: '🟠 ОБЯЗАТЕЛЬНО · НАЧАТЬ СЕЙЧАС', groupColor: '#ff6b2b', groupDim: '#2a1208',
+    name: 'Витамин D3 + K2 MK-7', form: 'D3 5000 МЕ + Menaquinone-7 в одной капсуле', dose: 'D3 5000 МЕ + K2 200 мкг', freq: '1 раз в день', timing: '🕐 Утром с жирной едой (яйца, орехи, авокадо)',
+    caution: '⚠ Через 3 мес. пересдать 25-OH витамин D. Ищи "D3 5000 IU + K2 MK-7" в одной капсуле.', target: '→ ↑ D до 50–60 нг/мл · ↓ ИР · защита сосудов',
+    pkgPrice: 14, pkgCaps: 120, capsPerDay: 1, pkgLabel: '120 капс · Nutricost / Life Ext.', where: 'iHerb · amazon.es' },
+  { id: 's4', group: 1, groupLabel: '🟠 ОБЯЗАТЕЛЬНО · НАЧАТЬ СЕЙЧАС', groupColor: '#ff6b2b', groupDim: '#2a1208',
+    name: 'Метилкобаламин B12', form: 'Methylcobalamin (НЕ цианокобаламин!)', dose: '1000 мкг', freq: '1 раз в день', timing: '🕐 Утром натощак или с едой',
+    caution: '⚠ Именно МЕТИЛ-кобаламин. Подъязычные таблетки — лучшее всасывание.', target: '→ ↓ гомоцистеин · ↓ сердечно-сосудистый риск',
+    pkgPrice: 9, pkgCaps: 100, capsPerDay: 1, pkgLabel: '100 табл · Jarrow / Solgar', where: 'iHerb · farmácia' },
+  { id: 's5', group: 2, groupLabel: '🔵 ВАЖНО · ДОБАВИТЬ НА 2-Й НЕДЕЛЕ', groupColor: '#5b9cf6', groupDim: '#0a1628',
+    name: 'Омега-3 EPA/DHA', form: 'Fish Oil концентрат (мин. 60% EPA+DHA)', dose: '2–3 г EPA+DHA', freq: '2 раза в день', timing: '🕐 С едой (завтрак и ужин)',
+    caution: '⚠ Смотри на EPA+DHA, не на "рыбий жир всего". Нужны концентраты — CGN Omega 800 или Nordic.', target: '→ ↓ триглицериды · ↓ LDL · защита сердца',
+    pkgPrice: 24, pkgCaps: 90, capsPerDay: 2, pkgLabel: '90 капс · CGN Omega 800', where: 'iHerb · amazon.es' },
+  { id: 's6', group: 2, groupLabel: '🔵 ВАЖНО · ДОБАВИТЬ НА 2-Й НЕДЕЛЕ', groupColor: '#5b9cf6', groupDim: '#0a1628',
+    name: 'P-5-P (активный B6)', form: 'Pyridoxal-5-Phosphate', dose: '25–50 мг', freq: '1 раз в день', timing: '🕐 Утром с едой',
+    caution: '⚠ Не более 100 мг/день — высокие дозы B6 могут вызвать нейропатию.', target: '→ ↓ гомоцистеин · ↓ кардиориск',
+    pkgPrice: 13, pkgCaps: 60, capsPerDay: 1, pkgLabel: '60 капс · Thorne / Jarrow', where: 'iHerb · amazon.es' },
+  { id: 's7', group: 2, groupLabel: '🔵 ВАЖНО · ДОБАВИТЬ НА 2-Й НЕДЕЛЕ', groupColor: '#5b9cf6', groupDim: '#0a1628',
+    name: 'Метилфолат 5-MTHF', form: '5-Methyltetrahydrofolate', dose: '400–800 мкг', freq: '1 раз в день', timing: '🕐 Утром с едой',
+    caution: '⚠ Ищи "Methylfolate" или "5-MTHF" на упаковке, не просто "folic acid".', target: '→ ↓ гомоцистеин до <10 мкмоль/л',
+    pkgPrice: 11, pkgCaps: 60, capsPerDay: 1, pkgLabel: '60 капс · Thorne / Solgar', where: 'iHerb · amazon.es' },
+  { id: 's8', group: 3, groupLabel: '🟢 ДОПОЛНИТЕЛЬНО', groupColor: '#22c55e', groupDim: '#0a1f10',
+    name: 'Миоинозитол', form: 'Myo-Inositol порошок', dose: '2 г', freq: '1–2 раза в день', timing: '🕐 Утром натощак или перед сном',
+    caution: '⚠ Порошок растворяется в воде. Синергия с берберином.', target: '→ ↓ HOMA-IR · ↑ чувствительность к инсулину',
+    pkgPrice: 14, pkgCaps: 200, capsPerDay: 4, pkgLabel: '200 г порошок · Now Foods', where: 'iHerb · amazon.es' },
+  { id: 's9', group: 3, groupLabel: '🟢 ДОПОЛНИТЕЛЬНО', groupColor: '#22c55e', groupDim: '#0a1f10',
+    name: 'Цинк (хелат)', form: 'Zinc Bisglycinate или Picolinate', dose: '15–25 мг', freq: '1 раз в день', timing: '🕐 Вечером с едой (НЕ вместе с магнием!)',
+    caution: '⚠ Цинк и магний — в разное время. Цинк утром/днём, магний вечером.', target: '→ ↑ ЩФ · ↑ тестостерон · ↓ ИР',
+    pkgPrice: 9, pkgCaps: 60, capsPerDay: 1, pkgLabel: '60 капс · Thorne / Now Foods', where: 'iHerb · farmácia' },
+];
+
+function calcMonthly(s) { return parseFloat(((s.pkgPrice / Math.floor(s.pkgCaps / s.capsPerDay)) * 30).toFixed(1)); }
+
+function toggleBought(id) {
+  if (boughtSet.has(id)) boughtSet.delete(id); else boughtSet.add(id);
+  save(BOUGHT_KEY, [...boughtSet]);
+  renderSupps();
+}
+
+function renderSupps() {
+  renderSuppsList();
+  renderSuppsPrices();
+  renderSuppsSchedule();
+  renderSuppsWhy();
+}
+
+function renderSuppsList() {
+  const groups = {};
+  SUPPS.forEach(s => {
+    if (!groups[s.group]) groups[s.group] = { label: s.groupLabel, color: s.groupColor, dim: s.groupDim, items: [] };
+    groups[s.group].items.push(s);
+  });
+  const bought = [...boughtSet].length;
+  document.getElementById('supps-list-content').innerHTML =
+    (bought > 0 ? `<div style="background:var(--teal-dim);border:1px solid var(--teal);border-radius:10px;padding:8px 12px;margin-bottom:14px;font-size:12px;color:#6ee7b7">✓ Куплено ${bought} из ${SUPPS.length} позиций — нажимай на карточку</div>` : `<div style="font-size:12px;color:var(--muted);margin-bottom:12px">Нажимай на карточку когда купил — она потемнеет</div>`) +
+    Object.values(groups).map(g => `
+      <div class="supp-group">
+        <div class="supp-group-label" style="color:${g.color}">${g.label}</div>
+        ${g.items.map(s => {
+          const bought = boughtSet.has(s.id);
+          return `<div class="supp-card ${bought ? 'bought' : ''}" style="background:${bought ? '' : g.dim};border-color:${bought ? 'var(--border)' : g.color}" onclick="toggleBought('${s.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div style="flex:1">
+                <div class="supp-name">${s.name}${bought ? '<span class="bought-badge">КУПЛЕНО ✓</span>' : ''}</div>
+                <div class="supp-form">${s.form}</div>
+                <div style="margin-top:6px">
+                  <span class="supp-dose">${s.dose}</span>
+                  <span class="supp-freq">${s.freq}</span>
+                </div>
+                <div class="supp-timing">${s.timing}</div>
+                <div class="supp-caution">${s.caution}</div>
+                <div class="supp-target" style="color:${g.color}">${s.target}</div>
+                <div style="margin-top:6px">
+                  <span class="supp-price">~€${s.pkgPrice} / упаковка</span>
+                  <span class="supp-monthly"> · ~€${calcMonthly(s)}/мес · ${s.where}</span>
+                </div>
+              </div>
+              <div style="margin-left:10px;width:28px;height:28px;border-radius:50%;border:2px solid ${bought ? '#444' : g.color};display:flex;align-items:center;justify-content:center;color:${bought ? '#444' : g.color};font-size:14px;flex-shrink:0">
+                ${bought ? '✓' : '○'}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    `).join('');
+}
+
+function renderSuppsPrices() {
+  const total = SUPPS.reduce((s, i) => s + calcMonthly(i), 0);
+  const g1 = SUPPS.filter(s => s.group === 1).reduce((s, i) => s + calcMonthly(i), 0);
+  const g12 = SUPPS.filter(s => s.group <= 2).reduce((s, i) => s + calcMonthly(i), 0);
+  const first = SUPPS.reduce((s, i) => s + i.pkgPrice, 0);
+
+  document.getElementById('supps-prices-content').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+      <div class="stat-box"><div class="stat-label">Первый заказ</div><div class="stat-value" style="color:var(--orange)">~€${first + 10}</div><div style="font-size:10px;color:var(--dim2)">с доставкой iHerb</div></div>
+      <div class="stat-box"><div class="stat-label">В месяц (полный)</div><div class="stat-value" style="color:var(--blue)">~€${Math.round(total)}</div><div style="font-size:10px;color:var(--dim2)">все 9 позиций</div></div>
+      <div class="stat-box"><div class="stat-label">Только группа 1</div><div class="stat-value" style="color:var(--green)">~€${Math.round(g1)}</div><div style="font-size:10px;color:var(--dim2)">4 позиции · старт</div></div>
+      <div class="stat-box"><div class="stat-label">Группы 1+2</div><div class="stat-value" style="color:var(--purple)">~€${Math.round(g12)}</div><div style="font-size:10px;color:var(--dim2)">7 позиций · рекоменд.</div></div>
+    </div>
+    <div class="price-summary">
+      ${SUPPS.map(s => `<div class="price-row">
+        <div><div class="price-name">${s.name}</div><div class="price-pkg">${s.pkgLabel}</div></div>
+        <div style="text-align:right"><div class="price-val">€${s.pkgPrice}/упак.</div><div class="price-mon">~€${calcMonthly(s)}/мес</div></div>
+      </div>`).join('')}
+      <div class="price-row">
+        <div class="total-label">ИТОГО в месяц</div>
+        <div class="total-val">€${Math.round(total)}</div>
+      </div>
+    </div>
+    <div class="info-box" style="background:var(--blue-dim);border:.5px solid var(--blue)">
+      <div class="info-box-label" style="color:var(--blue)">💡 КАК СЭКОНОМИТЬ</div>
+      <div class="info-row"><span class="info-arrow" style="color:var(--blue)">▸</span><span class="info-text"><b style="color:#aaa">iHerb</b> — основной источник. Доставка в Португалию ~€8–10, бесплатно от €35. Заказывай раз в 2–3 мес. сразу всё.</span></div>
+      <div class="info-row"><span class="info-arrow" style="color:var(--blue)">▸</span><span class="info-text"><b style="color:#aaa">amazon.es</b> — быстрее, но на 10–20% дороже.</span></div>
+      <div class="info-row"><span class="info-arrow" style="color:var(--blue)">▸</span><span class="info-text"><b style="color:#aaa">Farmácia</b> — только B12 и Omega-3 (есть Solgar).</span></div>
+    </div>
+  `;
+}
+
+function renderSuppsSchedule() {
+  const sched = [
+    { time: 'УТРОМ С ЕДОЙ',
+      items: ['D3 5000 МЕ + K2 200 мкг', 'B12 метилкобаламин 1000 мкг', 'P-5-P 25–50 мг', 'Метилфолат 400–800 мкг', 'Цинк 15–25 мг', 'Омега-3 1–1.5 г EPA+DHA'] },
+    { time: 'В ОБЕД С ЕДОЙ', items: ['Берберин 500 мг', 'Омега-3 1–1.5 г EPA+DHA'] },
+    { time: 'В УЖИН С ЕДОЙ', items: ['Берберин 500 мг (3-й приём)'] },
+    { time: 'ЗА 30 МИН ДО СНА', items: ['Магний глицинат 300–400 мг', 'Миоинозитол 2 г'] },
+  ];
+  document.getElementById('supps-schedule-content').innerHTML =
+    sched.map(s => `<div class="schedule-block">
+      <div class="sched-time">${s.time}</div>
+      ${s.items.map(i => `<div class="sched-item"><span class="sched-dot"></span><span class="sched-name">${i}</span></div>`).join('')}
+    </div>`).join('') +
+    `<div class="info-box" style="background:#1a0828;border:.5px solid var(--purple);margin-top:10px">
+      <div class="info-box-label" style="color:var(--purple)">С РЕЦЕПТОМ ЭНДОКРИНОЛОГА</div>
+      <div style="font-size:13px;color:var(--text)">Метформин SR 500 мг × 2 (завтрак + ужин)</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px">→ через 2 недели переход на 1000 мг × 2</div>
+    </div>
+    <div class="info-box" style="background:var(--blue-dim);border:.5px solid var(--blue);margin-top:10px">
+      <div class="info-box-label" style="color:var(--blue)">ВАЖНЫЕ ПРАВИЛА</div>
+      <div class="info-row"><span class="info-arrow" style="color:var(--blue)">▸</span><span class="info-text">Берберин — строго с едой, иначе тошнота</span></div>
+      <div class="info-row"><span class="info-arrow" style="color:var(--blue)">▸</span><span class="info-text">Цинк и магний — в разное время суток</span></div>
+      <div class="info-row"><span class="info-arrow" style="color:var(--blue)">▸</span><span class="info-text">D3 — только с жирной едой</span></div>
+      <div class="info-row"><span class="info-arrow" style="color:var(--blue)">▸</span><span class="info-text">B-витамины — не на ночь (дают энергию)</span></div>
+    </div>`;
+}
+
+function renderSuppsWhy() {
+  const WHY = [
+    { marker: 'HOMA-IR 7.55 (норма ~2)', color: '#ff6b2b',
+      items: ['Берберин → метформин-подобный эффект на ИР', 'Магний глицинат → дефицит Mg = ИР', 'Миоинозитол → второй мессенджер инсулина', 'Витамин D3 → дефицит усугубляет ИР'] },
+    { marker: 'HbA1c 5.9% (преддиабет)', color: '#ff6b2b',
+      items: ['Берберин → снижает постпрандиальный сахар', 'Метформин (рецепт) → профилактика диабета -31%', 'Омега-3 → снижает воспаление β-клеток'] },
+    { marker: 'LDL 162 · Total 246', color: '#5b9cf6',
+      items: ['Берберин → ↓ LDL через LDLR-экспрессию', 'Омега-3 EPA/DHA → ↓ триглицериды 20–30%', 'Витамин D3 → улучшает липидный профиль'] },
+    { marker: 'Гомоцистеин 15.82 (норма <13.9)', color: '#a78bfa',
+      items: ['Метилкобаламин B12 → цикл метилирования', 'P-5-P (B6) → реметилирование гомоцистеина', 'Метилфолат → донор метильной группы'] },
+    { marker: 'ЩФ 39 (норма 46–116)', color: '#22c55e',
+      items: ['Магний глицинат → кофактор ЩФ', 'Цинк (хелат) → главный кофактор ЩФ', 'Витамин D3 → стимулирует ЩФ активность'] },
+    { marker: 'Своб. тестостерон 4.28 (норма >4.81)', color: '#22c55e',
+      items: ['Цинк → субстрат синтеза тестостерона', 'Витамин D3 → рецепторы D в клетках Лейдига', 'Магний → снижает SHBG косвенно через ИР'] },
+  ];
+  document.getElementById('supps-why-content').innerHTML = WHY.map(w => `
+    <div class="info-box" style="background:var(--card);border:.5px solid var(--border);margin-bottom:8px">
+      <div class="info-box-label" style="color:${w.color};font-family:monospace">${w.marker}</div>
+      ${w.items.map(i => `<div class="info-row"><span class="info-arrow" style="color:${w.color}">▸</span><span class="info-text">${i}</span></div>`).join('')}
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+document.getElementById('w-date').value = new Date().toISOString().slice(0,10);
+renderWeight();
+renderSupps();
+</script>
+</body>
+</html>
